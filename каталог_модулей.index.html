@@ -1,0 +1,508 @@
+<title>Каталог модулей участка</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: одна колонка-тетрадь ~1100px; зоны идут парами А|Б, как будущий разворот в телефоне */
+:root{
+  --bg:#F1F3EE; --surface:#FFFFFF; --ink:#1E2A22; --muted:#5D6A60; --line:#D6DCD1;
+  --accent:#4F7D3E; --paper:#FCFCF8; --grid:#C9D2C3; --gridBold:#8F9C89;
+  --g-v:#A87F1E; --g-o:#B85A3E; --g-a:#2F6FA6; --g-x:#4F7D3E;
+  --ok-bg:#E4EFDC; --new-bg:#FBE9DE;
+  --f-display:"Unbounded","Onest",system-ui,sans-serif;
+  --f-body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131915; --surface:#1B231E; --ink:#E5EBE2; --muted:#9BA89D; --line:#2D3931;
+  --accent:#8DBB72; --paper:#ECEFE6; --grid:#C2CBBC; --gridBold:#86937F;
+  --g-v:#D6AC4A; --g-o:#E08466; --g-a:#6FA8DA; --g-x:#8DBB72;
+  --ok-bg:#25351F; --new-bg:#3A261D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131915; --surface:#1B231E; --ink:#E5EBE2; --muted:#9BA89D; --line:#2D3931;
+  --accent:#8DBB72; --paper:#ECEFE6; --grid:#C2CBBC; --gridBold:#86937F;
+  --g-v:#D6AC4A; --g-o:#E08466; --g-a:#6FA8DA; --g-x:#8DBB72;
+  --ok-bg:#25351F; --new-bg:#3A261D; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.01em}
+h2{font-family:var(--f-display);font-weight:500;font-size:clamp(20px,3vw,26px);line-height:1.2}
+h3{font-size:17px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{display:grid;gap:14px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:6px}
+.fact{display:flex;align-items:baseline;gap:8px}
+.fact b{font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--accent)}
+.fact span{color:var(--muted);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+section{padding-top:44px;display:grid;gap:18px}
+.lead{color:var(--muted)}
+/* реестр */
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.badge.ok{background:var(--ok-bg)}
+.badge.new{background:var(--new-bg)}
+/* группы и зоны */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{border-radius:2px}
+.group{display:grid;gap:14px;padding-top:26px}
+.grouphead{display:flex;align-items:center;gap:12px;padding-bottom:6px;border-bottom:2px solid var(--gc)}
+.grouphead .letter{font-family:var(--f-display);font-weight:700;color:#fff;background:var(--gc);width:30px;height:30px;border-radius:6px;display:grid;place-items:center;font-size:15px}
+.grouphead .sub{color:var(--muted);font-size:14px}
+.zone{display:grid;gap:10px;padding:16px 0 6px}
+.zonehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.zonehead .why{color:var(--muted);font-size:14px}
+.zonehead .principle{font-size:13px;border:1px dashed var(--gc);color:var(--ink);padding:1px 9px;border-radius:999px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gc);border-radius:10px;padding:14px;display:grid;gap:10px;min-width:0;align-content:start}
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.code{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--gc)}
+.vname{font-weight:600;font-size:16px;line-height:1.25}
+.plan{background:var(--paper);border-radius:6px;padding:10px;display:flex;justify-content:center;align-items:center;min-height:120px;overflow-x:auto}
+.plan svg{display:block;max-width:100%;height:auto}
+.metrics{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums}
+.metrics .big{font-size:15px;font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}
+dt{color:var(--muted)}
+dd{margin:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 8px 1px 6px;border:1px solid var(--line);border-radius:999px}
+.chip svg{width:12px;height:12px}
+.care{letter-spacing:2px;color:var(--accent)}
+.care i{font-style:normal;color:var(--line)}
+.note{font-size:13.5px;border-left:3px solid var(--gc);padding:2px 0 2px 10px}
+/* текстовые блоки */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:8px;min-width:0;align-content:start}
+.box ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.box li{max-width:68ch}
+.verdict{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.verdict.good{color:var(--accent)}
+.verdict.fix{color:var(--g-o)}
+.rules{display:grid;gap:12px;counter-reset:r}
+.rule{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.rule::before{counter-increment:r;content:counter(r);font-family:var(--f-display);font-weight:700;font-size:22px;color:var(--accent);grid-row:span 2}
+.rule p{color:var(--muted);font-size:14.5px}
+.scaletable td:first-child{font-weight:600}
+.q{display:grid;gap:10px;padding-left:20px;margin:0}
+.q li{max-width:72ch}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<!-- общие узоры материалов для всех планов -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="pDeck" patternUnits="userSpaceOnUse" width="0.16" height="1"><rect width="0.16" height="1" fill="#DDBB8E"/><line x1="0.155" y1="0" x2="0.155" y2="1" stroke="#B9935F" stroke-width="0.02"/></pattern>
+    <pattern id="pDeckH" patternUnits="userSpaceOnUse" width="1" height="0.16"><rect width="1" height="0.16" fill="#DDBB8E"/><line x1="0" y1="0.155" x2="1" y2="0.155" stroke="#B9935F" stroke-width="0.02"/></pattern>
+    <pattern id="pGravel" patternUnits="userSpaceOnUse" width="0.3" height="0.3"><rect width="0.3" height="0.3" fill="#ECE6D6"/><circle cx="0.07" cy="0.08" r="0.025" fill="#B7AE98"/><circle cx="0.22" cy="0.2" r="0.02" fill="#B7AE98"/><circle cx="0.12" cy="0.25" r="0.015" fill="#C9C1AC"/></pattern>
+    <pattern id="pEco" patternUnits="userSpaceOnUse" width="0.4" height="0.4"><rect width="0.4" height="0.4" fill="#C9DAB4"/><path d="M0 0H0.4V0.4" fill="none" stroke="#9FB08A" stroke-width="0.04"/></pattern>
+    <pattern id="pTile" patternUnits="userSpaceOnUse" width="0.4" height="0.4"><rect width="0.4" height="0.4" fill="#E7EDEF"/><path d="M0 0H0.4V0.4" fill="none" stroke="#C3CDD1" stroke-width="0.02"/></pattern>
+    <pattern id="pHouse" patternUnits="userSpaceOnUse" width="0.3" height="0.3" patternTransform="rotate(45)"><rect width="0.3" height="0.3" fill="#E3E5E0"/><line x1="0" y1="0" x2="0" y2="0.3" stroke="#9AA096" stroke-width="0.05"/></pattern>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Управляемый ландшафт · рабочая версия для автора</div>
+  <h1>Каталог модулей</h1>
+  <p class="lead">Все зоны методички в двух вариантах, приведённые к сетке 2&nbsp;×&nbsp;2&nbsp;м и к одному стилю. Готовые черновики перерисованы как схемы, недостающие зоны предложены заново. Схемы показывают принцип и габарит, это не чертежи: финальную графику делаем по стандарту в конце страницы.</p>
+  <div class="facts">
+    <div class="fact"><b>2×2 м</b><span>одна клетка = 4 м²</span></div>
+    <div class="fact"><b>25</b><span>клеток в одной сотке</span></div>
+    <div class="fact"><b>15 × 2</b><span>зон и вариантов</span></div>
+    <div class="fact"><b>9</b><span>зон предложены заново</span></div>
+  </div>
+  <nav aria-label="Разделы">
+    <a href="#reestr">Реестр</a><a href="#moduli">Модули</a><a href="#razbor">Разбор черновиков</a><a href="#standart">Стандарт оформления</a><a href="#voprosy">Вопросы</a>
+  </nav>
+</header>
+
+<section id="reestr">
+  <div class="eyebrow">Реестр</div>
+  <h2>Все зоны и их варианты</h2>
+  <p class="lead">Габарит модуля — это сам объект вместе с местом для подхода и обслуживания, округлённый до целых клеток. По этой цифре покупатель на этапе 2 проверяет, хватает ли места.</p>
+  <div class="tablebox"><table id="regTable"><thead><tr><th>Код</th><th>Зона</th><th>Принцип вариантов</th><th>Вариант А</th><th>Вариант Б</th><th>Статус</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="moduli">
+  <div class="eyebrow">Модули</div>
+  <h2>Карточки модулей</h2>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Масштаб схем">
+      <button type="button" id="scaleFit" aria-pressed="true">Крупно</button>
+      <button type="button" id="scaleOne" aria-pressed="false">Единый масштаб</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <p class="lead" id="scaleHint">«Единый масштаб» показывает все модули так, как они будут соотноситься на бумаге: баня рядом с садом, детская рядом с полем.</p>
+  <div id="groups"></div>
+</section>
+
+<section id="razbor">
+  <div class="eyebrow">Разбор черновиков</div>
+  <h2>Что уже нарисовано и что поправить</h2>
+  <div class="cols" id="review"></div>
+</section>
+
+<section id="standart">
+  <div class="eyebrow">Стандарт оформления</div>
+  <h2>Как привести модули к одной стилистике</h2>
+  <p class="lead">У каждого модуля три представления. Первое — страница зоны в телефоне: варианты А и Б рядом, их легко сравнить. Второе — бумажная карточка для вырезания: её кладут на основу-сетку. Третье — аксонометрия, которая показывает, как это будет выглядеть. Правила ниже одинаковы для всех трёх.</p>
+  <div class="rules">
+    <div class="rule"><h3>Один масштаб для всех планов</h3><p>Сейчас терраса, баня и лаунж нарисованы в разном увеличении, и на глаз их не сравнить. Все планы выводятся в одном масштабе, а бумажные карточки — строго в масштабе основы, иначе они не лягут на сетку.</p></div>
+    <div class="rule"><h3>Сетка 2 м под каждым модулем</h3><p>Габарит модуля — целое число клеток. Если объект меньше (баня 6 × 2,25 м), он стоит в своих клетках, а остаток подписан как подход или крыльцо. Тонкая сетка печатается и на карточке, тогда её проще совместить с основой.</p></div>
+    <div class="rule"><h3>Плоская заливка вместо фототекстур</h3><p>Восемь–десять материалов, у каждого свой цвет и простой узор: мощение, настил, гравий, газон, посадки, деревья, вода, грядки, постройка, покрытие площадок. Без теней и фактур на плане. На домашнем принтере и в маленьком размере фототекстуры превращаются в серую кашу.</p></div>
+    <div class="rule"><h3>Одна библиотека мебели</h3><p>Стулья, лежаки, столы, машины — упрощённые силуэты с одной толщиной линии. Сейчас рядом стоят плетёные, металлические и деревянные предметы из разных наборов, и глаз цепляется за разнобой вместо функции.</p></div>
+    <div class="rule"><h3>Размеры в метрах и клетках</h3><p>Подпись «6000 mm» мелким шрифтом новичку ничего не говорит, а в телефоне её не прочитать. Пишем крупно: «6 × 6 м · 3 × 3 клетки».</p></div>
+    <div class="rule"><h3>Подписи функций на плане</h3><p>Новичок не узнаёт парную по полку, а душ по плитке. Внутри построек и площадок короткие подписи: «отдых», «душ», «парная», «зона безопасности».</p></div>
+    <div class="rule"><h3>Цвет группы и код</h3><p>Четыре группы зон — Вход, Отдых, Активность, Хозяйство — со своими цветами. Цвет идёт рамкой по карточке, код вроде «О-2А» стоит в углу. Те же цвета используются на этапе 2, когда покупатель рисует зоны пятнами: пятно «Отдых» потом заполняется модулями «О».</p></div>
+    <div class="rule"><h3>Стрелка входа и привязка</h3><p>На каждой карточке стрелкой показано, откуда заходят в модуль. Если модуль ставится к дому, это видно по штриховке «дом». Тогда при повороте карточки понятно, какой стороной её прикладывать.</p></div>
+    <div class="rule"><h3>Паспорт под планом</h3><p>Одинаковые строки в одном порядке: габарит, привязка, солнце, инженерия значками, уход точками (от одной до трёх) и одно «Важно». Цены, подбор растений и оборудования сюда не входят, они пойдут в дополнительные модули.</p></div>
+    <div class="rule"><h3>Аксонометрия остаётся</h3><p>Это сильная сторона черновиков. Её нужно привести к одному ракурсу, одному свету и одному масштабу и добавить фигуру человека: так новичок сразу понимает высоту навеса и размер площадки.</p></div>
+  </div>
+  <div class="box">
+    <h3>Масштаб основы и карточек</h3>
+    <p class="lead">Карточки и основа должны быть в одном масштабе. Есть два рабочих варианта:</p>
+    <div class="tablebox"><table class="scaletable"><thead><tr><th>Масштаб</th><th>1 клетка на бумаге</th><th>Участок на A4</th><th>Участок на A3</th><th>Модуль 4 × 4 м</th></tr></thead><tbody>
+      <tr><td>1 : 100</td><td class="num">2 × 2 см</td><td class="num">до 18 × 26 м (≈ 4,5 сотки)</td><td class="num">до 26 × 38 м (≈ 10 соток)</td><td class="num">4 × 4 см — удобно резать</td></tr>
+      <tr><td>1 : 200</td><td class="num">1 × 1 см — клетка миллиметровки</td><td class="num">до 36 × 52 м (≈ 18 соток)</td><td class="num">до 52 × 76 м (≈ 39 соток)</td><td class="num">2 × 2 см — мелко</td></tr>
+    </tbody></table></div>
+    <p>У 1 : 200 есть приятное совпадение: одна сантиметровая клетка обычной миллиметровки — это ровно одна клетка участка, и рисовать основу проще всего. Но карточки выходят мелкими. Варианты: основной набор в 1 : 100 и запасной в 1 : 200 для больших участков, либо один масштаб для всех.</p>
+  </div>
+</section>
+
+<section id="voprosy">
+  <div class="eyebrow">Вопросы</div>
+  <h2>Что решить автору</h2>
+  <ol class="q">
+    <li><b>Новые зоны.</b> Я добавил барбекю / летнюю кухню, теплицу, хозяйственный двор и стоянку без гаража. Оставляем все четыре или что-то лишнее?</li>
+    <li><b>Палисадник.</b> Выносим ли приподнятые клумбы из входной зоны №1 в отдельный модуль «Палисадник», чтобы один модуль отвечал за одну функцию?</li>
+    <li><b>Терраса и беседка.</b> Терраса 4 × 4 с диваном по функции близка к камерной костровой 4 × 4. Разводим их так: терраса — крыша и еда, костровая — открытое небо и огонь?</li>
+    <li><b>Масштаб бумажной части.</b> 1 : 100, 1 : 200 или оба набора?</li>
+    <li><b>Размеры новых модулей.</b> Это мои предложения по типовым габаритам. Какие вы хотите проверить своими чертежами в первую очередь?</li>
+  </ol>
+</section>
+
+<footer>Богданова Татьяна · «Управляемый ландшафт» · рабочий материал, ноябрь 2026. Нормы на карточках — общие ориентиры, решения по конкретному участку принимаются по ГПЗУ.</footer>
+</div>
+
+<script>
+(function(){
+const MAT={
+ pave:{f:'#CFCBC2',s:'#8E8A80'}, step:{f:'#E6E3DC',s:'#8E8A80'}, deck:{f:'url(#pDeck)',s:'#9C7A4E'}, deckH:{f:'url(#pDeckH)',s:'#9C7A4E'},
+ gravel:{f:'url(#pGravel)',s:'#B2A88F'}, lawn:{f:'#CFE3B0',s:'none'}, mound:{f:'#B8D594',s:'#7FA45E'},
+ plant:{f:'#93BC77',s:'#5E8A47'}, shrub:{f:'#7AA960',s:'#4B7838'}, conifer:{f:'#4E7E48',s:'#2E532E'},
+ tree:{f:'#A7CD85',s:'#6A974C',o:.85}, trunk:{f:'#7A5A3A',s:'none'}, mulch:{f:'#CDA97E',s:'none'}, stone:{f:'#A9A69E',s:'#6D6A63'},
+ bed:{f:'#BC9166',s:'#7A5A3A'}, water:{f:'#A6D4EA',s:'#4E93B8'}, wall:{f:'#4A4F55',s:'#2C3034'}, floor:{f:'#F1E8D8',s:'none'}, tile:{f:'url(#pTile)',s:'none'},
+ roof:{f:'none',s:'#2C3034',dash:'0.25 0.15'}, frame:{f:'none',s:'#3A3F44',w:.12}, furn:{f:'#FFFFFF',s:'#3A3F44'}, wood:{f:'#B7895A',s:'#6E4F30'},
+ dark:{f:'#41464B',s:'#2C3034'}, fire:{f:'#EE7B3E',s:'none'}, rubber:{f:'#DDA48D',s:'#B07A63'}, sand:{f:'#EFDCA4',s:'#C2A867'},
+ safety:{f:'none',s:'#C0583A',dash:'0.2 0.12',w:.05}, slide:{f:'#E9BC4F',s:'#A9832C'}, ttable:{f:'#3E7CB1',s:'#24557F'},
+ glass:{f:'#DDEFF3',s:'#5F9BB0',w:.07}, compost:{f:'#8C6A45',s:'#5C4329'}, firewood:{f:'#C4935E',s:'#8A6235'}, equip:{f:'#8E949A',s:'#5E6368'},
+ car:{f:'#C3C8CC',s:'#3A3F44'}, eco:{f:'url(#pEco)',s:'#9FB08A'}, house:{f:'url(#pHouse)',s:'#9AA096'},
+ apron:{f:'none',s:'#6D7268',dash:'0.25 0.15',w:.05}, court:{f:'none',s:'#FFFFFF',w:.07},
+ line:{f:'none',s:'#3A3F44',w:.06}, joint:{f:'none',s:'#6E6A62',w:.1}, fence:{f:'none',s:'#3A3F44',w:.12}, net:{f:'none',s:'#3A3F44',w:.08,dash:'0.15 0.1'},
+ path:{f:'none',s:'#E2DAC6',w:.9}
+};
+const R=(x,y,w,h,m,o)=>Object.assign({t:'r',x,y,w,h,m},o||{});
+const C=(x,y,r,m,o)=>Object.assign({t:'c',x,y,r,m},o||{});
+const L=(x1,y1,x2,y2,m)=>({t:'l',x1,y1,x2,y2,m});
+const P=(d,m)=>({t:'p',d,m});
+const T=(x,y,s,o)=>Object.assign({t:'t',x,y,s},o||{});
+const posts=(w,h)=>[R(-.1,-.1,.2,.2,'dark'),R(w-.1,-.1,.2,.2,'dark'),R(-.1,h-.1,.2,.2,'dark'),R(w-.1,h-.1,.2,.2,'dark')];
+
+const GROUPS=[
+ {k:'v',letter:'В',name:'Вход и фасад',sub:'то, что видно с улицы и встречает у калитки'},
+ {k:'o',letter:'О',name:'Отдых',sub:'терраса, огонь, вода и пар'},
+ {k:'a',letter:'А',name:'Активность',sub:'дети и спорт'},
+ {k:'x',letter:'Х',name:'Хозяйство и урожай',sub:'сад, огород, техника и машины'}
+];
+const ENG={e:'Свет',w:'Вода',s:'Слив',d:'Дренаж'};
+const ICON={
+ e:'<svg viewBox="0 0 12 12"><path d="M7 1 2.5 7H6l-1 4 4.5-6H6z" fill="currentColor"/></svg>',
+ w:'<svg viewBox="0 0 12 12"><path d="M6 1.2C4.6 3.4 3 5.2 3 7.2a3 3 0 0 0 6 0C9 5.2 7.4 3.4 6 1.2z" fill="currentColor"/></svg>',
+ s:'<svg viewBox="0 0 12 12"><path d="M2 2v4.5a1.5 1.5 0 0 0 1.5 1.5H10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 6 10.5 8 8.5 10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+ d:'<svg viewBox="0 0 12 12"><path d="M1 4c1.5-1.2 2.5 1.2 4 0s2.5 1.2 4 0 1.5-.6 2 0M1 8c1.5-1.2 2.5 1.2 4 0s2.5 1.2 4 0 1.5-.6 2 0" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+};
+
+const Z=[
+/* ---------- ВХОД ---------- */
+{g:'v',n:1,zone:'Входная зона',why:'первое впечатление и удобный путь от калитки до двери',principle:'регулярная площадка / пейзажная дорожка',status:'ok',
+ A:{name:'Площадка у крыльца',w:8,h:6,obj:'8 × 6 м',house:'top',entry:{side:'bottom',at:5.8},
+  shapes:[R(0,0,8,6,'pave'),L(0,2.6,8,2.6,'joint'),L(3,2.6,3,6,'joint'),L(5.6,0,5.6,6,'joint'),R(4.6,0,2.4,1.1,'step'),L(4.6,.55,7,.55,'line'),
+   R(0,0,1.2,4.4,'plant'),C(.6,.7,.35,'shrub'),C(.6,2.2,.35,'shrub'),C(.6,3.7,.35,'shrub'),
+   C(2.6,.9,.32,'wood'),R(1.75,.62,.5,.5,'wood'),R(2.95,.62,.5,.5,'wood'),T(4,4.4,'мощение')],
+  anchor:'к фасаду, перед входной дверью',sun:'любое',eng:'ed',care:1,note:'Мощение делают с уклоном от дома 1–2 %, чтобы вода уходила от фундамента.'},
+ B:{name:'Дорожка-аллея',w:6,h:8,obj:'6 × 8 м',house:'top',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,6,8,'lawn'),R(1,0,2,8,'pave'),L(1,2,3,2,'line'),L(1,4,3,4,'line'),L(1,6,3,6,'line'),R(1,0,2,.8,'step'),
+   C(4.5,2.1,1.25,'gravel'),C(4.5,2.1,.75,'mound'),C(4.7,5.7,1.25,'gravel'),C(4.7,5.7,.8,'mound'),
+   C(5.3,1.1,.45,'conifer'),C(3.8,4.7,.4,'conifer'),C(3.6,2.9,.25,'stone'),C(5.5,6.8,.3,'stone'),C(5.3,3.1,.35,'plant'),C(3.7,6.6,.35,'plant')],
+  anchor:'от калитки к двери дома',sun:'любое',eng:'ed',care:2,note:'Дорожка к дому — не уже 1,2 м, лучше 1,5–2 м: двое идут рядом, проходит тачка.'}},
+{g:'v',n:2,zone:'Палисадник',why:'цветник между улицей и домом',principle:'регулярный / пейзажный',status:'part',
+ A:{name:'Регулярный',w:8,h:2,obj:'8 × 2 м',entry:null,
+  shapes:[R(0,0,8,2,'lawn'),R(0,0,8,.9,'plant'),C(1,1.45,.4,'shrub'),C(3,1.45,.4,'shrub'),C(5,1.45,.4,'shrub'),C(7,1.45,.4,'shrub'),L(0,2,8,2,'fence')],
+  anchor:'вдоль фасада или уличного забора',sun:'по месту',eng:'w',care:2,note:'Стриженые кусты формуют 2–3 раза за сезон.'},
+ B:{name:'Пейзажный',w:8,h:4,obj:'8 × 4 м',entry:null,
+  shapes:[R(0,0,8,4,'lawn'),P('M0,4 L0,1.8 C1.5,.7 3,2.3 4.5,1.5 C6,.7 7,1.3 8,.9 L8,4 Z','plant'),
+   C(1.2,3,.45,'conifer'),C(6.6,2.4,.5,'conifer'),C(3.2,2.9,.3,'stone'),C(5.2,3.2,.4,'stone'),C(2.3,2.3,.35,'shrub'),C(4.3,2.4,.35,'shrub'),C(7.3,3.3,.3,'shrub'),L(0,4,8,4,'fence')],
+  anchor:'вдоль уличного забора',sun:'по месту',eng:'w',care:1,note:'Растения подбирают по освещённости места. Подробный подбор — в доп. модуле «Озеленение».'}},
+/* ---------- ОТДЫХ ---------- */
+{g:'o',n:1,zone:'Терраса',why:'еда и отдых под крышей',principle:'прямоугольная у дома / квадратный павильон',status:'ok',
+ A:{name:'Обеденная, вдоль дома',w:4,h:8,obj:'настил 3 × 8 м',entry:{side:'right',at:4},
+  shapes:[R(0,0,3,8,'deckH'),R(3,0,1,8,'gravel'),R(0,0,3,8,'roof'),...posts(3,8),R(-.1,3.9,.2,.2,'dark'),R(2.9,3.9,.2,.2,'dark'),
+   R(1,.8,1,2.2,'wood',{rx:.45}),R(.35,1.05,.5,.5,'furn'),R(.35,2.25,.5,.5,'furn'),R(2.15,1.05,.5,.5,'furn'),R(2.15,2.25,.5,.5,'furn'),R(1.25,.15,.5,.5,'furn'),R(1.25,3.15,.5,.5,'furn'),
+   R(.25,5.6,.8,2,'furn'),T(1.5,4.7,'под крышей'),T(3.5,6.6,'дорожка',{rot:-90})],
+  anchor:'к дому, у выхода из кухни или гостиной',sun:'восток или запад; на юге — навес обязателен',eng:'e',care:1,note:'Пол террасы — на 2–3 см ниже порога и с уклоном от дома.'},
+ B:{name:'Павильон-беседка',w:4,h:4,obj:'4 × 4 м',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,4,4,'deck'),R(0,0,4,4,'roof'),...posts(4,4),R(.35,.95,.75,2,'furn'),R(1.55,1.45,1,1,'dark'),R(1.6,.3,.85,.75,'furn'),R(2.95,1.55,.75,.8,'furn'),C(.75,.45,.32,'shrub'),C(.75,3.5,.32,'shrub')],
+  anchor:'отдельно, в глубине сада',sun:'запад — для вечернего отдыха',eng:'e',care:1,note:'Свет и розетку подводят до укладки дорожек.'}},
+{g:'o',n:2,zone:'Костровая (лаунж)',why:'вечера у огня',principle:'для компании / камерная',status:'ok',
+ A:{name:'Для компании',w:6,h:6,obj:'6 × 6 м, 6–8 мест',entry:{side:'bottom',at:3},
+  shapes:[R(0,0,6,6,'lawn'),C(3,3,2.9,'gravel'),R(5,1,.45,3.9,'deckH'),C(3,3,.7,'dark'),C(3,3,.42,'fire'),
+   R(.75,1.6,1.3,.6,'furn',{rot:22}),R(.55,2.95,1.3,.6,'furn',{rot:-8}),R(1.75,4.3,.6,1.3,'furn',{rot:22}),R(3.3,4.3,.6,1.3,'furn',{rot:-22}),
+   C(2.3,.7,.42,'wood'),C(3.7,.7,.42,'wood'),C(5.3,.4,.35,'stone'),C(5.1,5.2,.35,'stone'),C(5.5,5.6,.45,'plant'),C(.4,.5,.3,'plant')],
+  anchor:'подальше от дома и построек',sun:'запад — на закат',eng:'e',care:1,note:'Огонь — не ближе 5 м к дому и постройкам. Над чашей только открытое небо.'},
+ B:{name:'Камерная',w:4,h:4,obj:'4 × 4 м, 2–4 места',entry:{side:'bottom',at:1.4},
+  shapes:[R(0,0,4,4,'pave'),R(.5,.6,3,3,'gravel'),R(.5,0,3.5,.6,'deckH'),R(3.4,0,.6,3.6,'deck'),C(2,2.1,.5,'dark'),C(2,2.1,.3,'fire'),
+   R(.2,2.3,.6,1.1,'furn',{rot:35}),R(1.55,3.05,.6,1,'furn',{rot:-10}),C(3.7,.3,.25,'plant'),C(3.7,3.75,.22,'plant')],
+  anchor:'уголок сада, защищённый от ветра',sun:'любое',eng:'',care:1,note:'Огонь — только в чаше на негорючем основании: гравий, плитка.'}},
+{g:'o',n:3,zone:'Барбекю / летняя кухня',why:'готовить на улице',principle:'открытая площадка / под навесом',status:'new',
+ A:{name:'Гриль-площадка',w:4,h:4,obj:'4 × 4 м',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,4,4,'pave'),R(.3,.2,1.6,.6,'dark'),C(.7,.5,.12,'fire'),C(1.5,.5,.12,'fire'),R(2.1,.2,1.5,.6,'wood'),
+   C(2,2.6,.6,'wood'),R(1.75,1.55,.5,.45,'furn'),R(1.75,3.2,.5,.45,'furn'),R(.9,2.35,.45,.5,'furn'),R(2.65,2.35,.45,.5,'furn')],
+  anchor:'не ближе 5 м к дому, недалеко от кухни',sun:'любое; учесть ветер',eng:'e',care:1,note:'Учитывайте розу ветров: дым не должен идти в окна и на террасу.'},
+ B:{name:'Летняя кухня под навесом',w:4,h:8,obj:'4 × 8 м',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,4,8,'pave'),R(0,0,4,.7,'equip'),R(0,0,.7,3,'equip'),R(1.4,0,1.2,.9,'dark'),C(1.75,.45,.13,'fire'),C(3.2,.35,.22,'water'),
+   R(1.4,3.9,1.2,2.8,'wood'),...[4.1,4.8,5.5,6.2].flatMap(y=>[R(.75,y,.45,.45,'furn'),R(2.8,y,.45,.45,'furn')]),R(0,0,4,8,'roof'),...posts(4,8),T(2,7.4,'под навесом')],
+  anchor:'рядом с террасой или зоной отдыха',sun:'любое',eng:'ews',care:2,note:'Мойке нужен слив: куда пойдёт вода, решают до заливки площадки.'}},
+{g:'o',n:4,zone:'Баня',why:'пар и отдых',principle:'квадратная / прямоугольная',status:'ok',
+ A:{name:'Квадратная с террасой',w:6,h:6,obj:'6 × 6 м',entry:{side:'bottom',at:4.5},
+  shapes:[R(0,0,6,6,'wall'),R(.15,.15,2.8,5.7,'floor'),R(3.1,.15,2.75,1.85,'tile'),R(3.1,2.15,2.75,1.85,'deckH'),R(3.05,4.15,2.95,1.85,'deck'),R(3.05,4.15,2.95,1.85,'roof'),
+   R(.4,1.2,.7,1.9,'furn'),R(1.3,1.7,.6,.8,'wood'),R(3.15,2.4,.45,.45,'dark'),
+   T(1.55,4.3,'отдых'),T(4.5,1.1,'душ'),T(4.5,3.1,'парная'),T(4.5,5.1,'терраса')],
+  anchor:'отдельно; дальше от границы и дома',sun:'любое',eng:'ewsd',care:2,note:'Деревянная баня — до 10 м от дома по противопожарным нормам. Проверьте по ГПЗУ.'},
+ B:{name:'Прямоугольная модульная',w:6,h:4,obj:'постройка 6 × 2,25 м',entry:{side:'bottom',at:1.9},
+  shapes:[R(0,0,6,4,'lawn'),R(0,.6,6,2.25,'wall'),R(.12,.72,1.5,2.01,'floor'),R(1.74,.72,2.1,2.01,'deck'),R(3.96,.72,1.92,2.01,'deck'),R(1.85,.8,.4,.4,'dark'),
+   R(1.3,2.85,1.3,.7,'deckH'),T(.87,1.75,'отдых'),T(2.8,1.75,'мойка'),T(4.92,1.75,'парная'),T(3,3.5,'подход')],
+  anchor:'отдельно; нужен подъезд для доставки',sun:'любое',eng:'ewsd',care:1,note:'Готовую баню привозят машиной: до места установки нужен проезд 3,5 м.'}},
+{g:'o',n:5,zone:'Бассейн',why:'купание летом',principle:'сезонный / капитальный',status:'new',
+ A:{name:'Сезонный каркасный',w:6,h:6,obj:'чаша ⌀ 3,6 м',entry:{side:'right',at:3},
+  shapes:[R(0,0,6,6,'lawn'),R(4.1,.8,1.9,4.4,'deck'),C(2.3,3,1.9,'water'),C(2.3,3,1.9,'line'),R(4.3,1,.7,1.9,'furn'),R(5.15,1,.7,1.9,'furn'),R(.2,.2,.6,.5,'equip'),T(2.3,3,'бассейн')],
+  anchor:'солнечное ровное место',sun:'юг',eng:'ew',care:2,note:'Нужна ровная площадка без уклона. Куда сливать воду в конце сезона, решают заранее.'},
+ B:{name:'Стационарный',w:8,h:12,obj:'чаша 3,5 × 7 м',entry:{side:'bottom',at:4},
+  shapes:[R(0,0,8,12,'pave'),R(2,2,3.5,7,'water'),R(2,2,3.5,7,'line'),R(2,2,1.4,1,'step'),R(6.1,2.5,.75,1.9,'furn'),R(6.1,4.8,.75,1.9,'furn'),R(6.1,7.1,.75,1.9,'furn'),
+   R(0,0,8,1,'plant'),R(6.4,10.3,1.4,1.5,'equip'),C(1,10.6,.3,'water'),T(3.75,5.5,'бассейн'),T(7.1,11.05,'техника'),T(1,11.3,'душ')],
+  anchor:'солнечное место, подальше от деревьев',sun:'юг',eng:'ewsd',care:3,note:'Котлован, техника и слив — это капитальная стройка: нужен проезд для экскаватора и проект специалиста.'}},
+/* ---------- АКТИВНОСТЬ ---------- */
+{g:'a',n:1,zone:'Детская площадка',why:'игры на виду у взрослых',principle:'по возрасту',status:'new',
+ A:{name:'Для малышей, 1–6 лет',w:6,h:6,obj:'6 × 6 м',entry:{side:'bottom',at:5},
+  shapes:[R(0,0,6,6,'rubber'),R(.5,.6,1.6,1.6,'sand'),R(.5,.6,1.6,1.6,'line'),R(3.9,.6,1.6,1.6,'wood'),L(3.9,.6,5.5,2.2,'line'),L(5.5,.6,3.9,2.2,'line'),
+   R(1.2,3,3.6,2.6,'safety'),L(1.2,4.3,4.8,4.3,'frame'),C(3,4.3,.55,'furn'),R(2.4,.15,1.2,.4,'wood'),
+   T(1.3,2.55,'песочница'),T(4.7,2.55,'домик'),T(3,5.3,'зона безопасности')],
+  anchor:'на виду из окон кухни или с террасы',sun:'восток или полутень',eng:'',care:1,note:'Вокруг качелей — свободная зона: ничего твёрдого в 2 м спереди и сзади.'},
+ B:{name:'Для школьников, 6–12 лет',w:8,h:10,obj:'8 × 10 м',entry:{side:'bottom',at:7},
+  shapes:[R(0,0,8,10,'rubber'),R(.6,.6,3,3,'wood'),R(3.6,1.4,2.6,.7,'slide'),R(.4,.4,6.2,3.6,'safety'),
+   R(1,4.9,4,3.8,'safety'),L(1,6.8,5,6.8,'frame'),R(1.9,6.6,.6,.4,'dark'),R(3.5,6.6,.6,.4,'dark'),
+   C(6.6,7.6,1.2,'dark'),C(6.6,7.6,1,'line'),R(6.2,.4,1.4,.4,'wood'),
+   T(2.1,2.1,'комплекс'),T(4.9,2.6,'горка'),T(3,8.4,'качели'),T(6.6,9.3,'батут')],
+  anchor:'на виду, подальше от окон спален',sun:'горку не ставить скатом на юг',eng:'',care:1,note:'Металл и пластик на южном солнце раскаляются: горку и сиденья — в тень или на восток.'}},
+{g:'a',n:2,zone:'Спортивная площадка',why:'движение всей семьёй',principle:'компактная силовая / игровое поле',status:'new',
+ A:{name:'Воркаут и теннис',w:6,h:8,obj:'6 × 8 м',entry:{side:'right',at:6.5},
+  shapes:[R(0,0,6,8,'rubber'),R(.5,.5,3,1.2,'dark'),R(.65,.65,2.7,.9,'rubber'),R(2.2,4,1.53,2.74,'ttable'),L(2.2,5.37,3.73,5.37,'court'),R(.8,2.6,4.4,5,'safety'),R(5.1,.5,.45,1.6,'wood'),
+   T(2,2.1,'турник, брусья'),T(3,7.3,'зона игры')],
+  anchor:'свободно; подальше от окон спален',sun:'любое',eng:'e',care:1,note:'Вокруг теннисного стола оставляют 1,5–2 м свободного места.'},
+ B:{name:'Игровое поле',w:8,h:16,obj:'8 × 16 м',entry:{side:'right',at:14},
+  shapes:[R(0,0,8,16,'lawn'),R(.95,1.3,6.1,13.4,'court'),L(.95,8,7.05,8,'court'),L(.5,8,7.5,8,'net'),C(.5,8,.12,'dark'),C(7.5,8,.12,'dark'),T(4,4.6,'бадминтон / волейбол')],
+  anchor:'ровный открытый участок',sun:'длинная ось север—юг, чтобы солнце не слепило',eng:'d',care:2,note:'Ровному газону нужны выравнивание основания и дренаж.'}},
+/* ---------- ХОЗЯЙСТВО ---------- */
+{g:'x',n:1,zone:'Сад',why:'плодовые деревья и ягодник',principle:'регулярный / пейзажный',status:'new',
+ A:{name:'Регулярный',w:12,h:12,obj:'12 × 12 м, 9 деревьев',entry:{side:'bottom',at:4},
+  shapes:[R(0,0,12,12,'lawn'),...[2,6,10].flatMap(x=>[2,6,10].flatMap(y=>[C(x,y,.6,'mulch'),C(x,y,1.6,'tree'),C(x,y,.15,'trunk')]))],
+  anchor:'свободно, на солнце',sun:'юг, открытое место',eng:'w',care:2,note:'Шаг 4 м — для деревьев на полукарликовом подвое. Отступ от забора: высокие деревья — 3 м.'},
+ B:{name:'Пейзажный',w:12,h:12,obj:'12 × 12 м, 5–6 деревьев',entry:{side:'left',at:6},
+  shapes:[R(0,0,12,12,'lawn'),P('M0,6 C3,5 4,4.4 6,6 S9,8.2 12,7.2','path'),
+   ...[[2.5,2.5,1.8],[7.2,1.9,1.5],[10,4.4,1.6],[3.4,8.6,1.9],[8.6,9.8,1.6]].flatMap(([x,y,r])=>[C(x,y,r,'tree'),C(x,y,.15,'trunk')]),
+   C(5.4,3.9,.55,'shrub'),C(6.2,4.4,.45,'shrub'),C(1.1,11,.55,'shrub'),C(11,8,.5,'shrub'),C(10.9,7.1,.4,'shrub'),R(5.6,7,1.2,.45,'wood')],
+  anchor:'свободно, на солнце',sun:'юг; высокие деревья — с северной стороны',eng:'w',care:2,note:'Высокие деревья — у северного края сада, низкие — у южного, чтобы не затеняли друг друга.'}},
+{g:'x',n:2,zone:'Огород',why:'зелень и овощи к столу',principle:'регулярный / пейзажный',status:'new',
+ A:{name:'Грядки-короба',w:8,h:8,obj:'8 × 8 м, 6 грядок',entry:{side:'bottom',at:4},
+  shapes:[R(0,0,8,8,'gravel'),...[.5,3.4,6.3].flatMap(x=>[.5,4.5].flatMap(y=>[R(x,y,1.2,3,'bed'),L(x+.4,y+.2,x+.4,y+2.8,'line'),L(x+.8,y+.2,x+.8,y+2.8,'line')]))],
+  anchor:'свободно, на солнце',sun:'юг, не меньше 6 часов солнца',eng:'w',care:3,note:'Грядки ориентируют с севера на юг: так растения освещаются равномерно.'},
+ B:{name:'Пейзажный огород',w:8,h:8,obj:'8 × 8 м',entry:{side:'bottom',at:3.5},
+  shapes:[R(0,0,8,8,'lawn'),C(5.6,2.6,1.7,'bed'),C(5.6,2.6,.45,'gravel'),R(5.35,2.7,.5,1.6,'gravel'),
+   C(2,2,1.05,'bed'),P('M2,2 m-.15,0 a.15,.15 0 1,1 .3,0 a.4,.4 0 1,1 -.8,0 a.7,.7 0 1,1 1.4,0','line'),
+   P('M.4,7.6 C.8,5.3 3.4,4.6 4.9,5.6 C6,6.3 6.7,7 7.6,7.6 Z','bed'),C(1,4.4,.5,'shrub'),C(7.3,4.9,.5,'shrub'),
+   T(5.6,4.75,'круглая грядка'),T(2,3.4,'горка трав')],
+  anchor:'свободно, на солнце',sun:'юг',eng:'w',care:3,note:'Высокие культуры и ягодники — по северному краю.'}},
+{g:'x',n:3,zone:'Теплица',why:'ранняя рассада и теплолюбивые культуры',principle:'компактная / большая',status:'new',
+ A:{name:'Компактная',w:4,h:6,obj:'теплица 3 × 4 м',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,4,6,'lawn'),R(.5,.5,3,4,'glass'),R(.6,.6,.9,3.8,'bed'),R(2.5,.6,.9,3.8,'bed'),R(1.5,4.5,1,1.5,'pave'),C(3.6,5.3,.22,'water')],
+  anchor:'открытое солнечное место',sun:'не в тени дома и деревьев',eng:'w',care:3,note:'Рядом — бочка или кран для полива.'},
+ B:{name:'Большая',w:4,h:10,obj:'теплица 3 × 8 м',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,4,10,'lawn'),R(.5,.5,3,8,'glass'),R(.6,.6,.9,7.8,'bed'),R(2.5,.6,.9,7.8,'bed'),R(1.5,8.5,1,1.5,'pave'),C(3.6,9.3,.22,'water')],
+  anchor:'открытое солнечное место',sun:'не в тени дома и деревьев',eng:'we',care:3,note:'Для ранней рассады нужно электричество: подогрев, досветка.'}},
+{g:'x',n:4,zone:'Хозяйственный двор',why:'компост, дрова, инструмент, мусор',principle:'уголок / двор с хозблоком',status:'new',
+ A:{name:'Компактный уголок',w:4,h:4,obj:'4 × 4 м',entry:{side:'right',at:2.2},
+  shapes:[R(0,0,4,4,'gravel'),R(.2,.2,2.2,1.1,'compost'),L(1.3,.2,1.3,1.3,'line'),R(.2,3.1,2.6,.7,'firewood'),R(3,.2,.8,.7,'equip'),R(3,1,.8,.7,'equip'),C(3.4,3.3,.35,'water'),
+   T(1.3,1.75,'компост'),T(1.5,2.75,'дрова')],
+  anchor:'на северной стороне, за постройками',sun:'тень подходит',eng:'',care:1,note:'Компост держат подальше от скважины, колодца и террасы.'},
+ B:{name:'Двор с хозблоком',w:6,h:8,obj:'6 × 8 м',entry:{side:'bottom',at:3.5},
+  shapes:[R(0,0,6,8,'gravel'),R(0,0,4,3,'wall'),R(.12,.12,3.76,2.76,'floor'),R(4.3,0,1.7,3,'firewood'),R(4.3,0,1.7,3,'roof'),R(.3,6.2,2.2,1.4,'compost'),L(1.4,6.2,1.4,7.6,'line'),R(4.6,6.8,1.1,.9,'equip'),
+   T(2,1.5,'хозблок'),T(5.15,3.4,'дровник'),T(1.4,5.8,'компост'),T(5.15,6.45,'баки')],
+  anchor:'у въезда или вдоль дальней границы',sun:'любое',eng:'e',care:1,note:'К бакам нужен подход с улицы, чтобы вывозить мусор.'}},
+{g:'x',n:5,zone:'Гараж',why:'машины, хранение',principle:'квадратный / прямоугольный',status:'ok',
+ A:{name:'Две машины рядом',w:8,h:6,obj:'8 × 6 м',entry:{side:'bottom',at:4},
+  shapes:[R(0,0,8,6,'wall'),R(.2,.2,7.6,5.6,'floor'),R(1.1,.6,2,4.7,'car',{rx:.45}),R(4.9,.6,2,4.7,'car',{rx:.45}),L(.6,6,7.4,6,'fence'),R(0,6,8,6,'apron'),T(4,9,'площадка перед воротами')],
+  anchor:'у въезда на участок',sun:'любое',eng:'ed',care:1,note:'Перед воротами нужна площадка около 6 м для въезда и разворота — её тоже отмечают на плане.'},
+ B:{name:'Две машины друг за другом',w:6,h:12,obj:'6 × 12 м',entry:{side:'bottom',at:3},
+  shapes:[R(0,0,6,12,'wall'),R(.2,.2,5.6,11.6,'floor'),R(2,.7,2,4.7,'car',{rx:.45}),R(2,6.6,2,4.7,'car',{rx:.45}),L(1.4,12,4.6,12,'fence'),R(0,12,6,6,'apron'),T(3,15,'площадка перед воротами')],
+  anchor:'у въезда, вдоль границы',sun:'любое',eng:'ed',care:1,note:'Для машин в один ряд ширину можно сократить до 4 м (2 клетки) и освободить полосу 2 м.'}},
+{g:'x',n:6,zone:'Стоянка без гаража',why:'машины на открытом месте или под навесом',principle:'открытая / под навесом',status:'new',
+ A:{name:'Открытая на 2 машины',w:6,h:6,obj:'6 × 6 м',entry:{side:'bottom',at:3},
+  shapes:[R(0,0,6,6,'eco'),R(.6,.7,2,4.7,'car',{rx:.45}),R(3.4,.7,2,4.7,'car',{rx:.45})],
+  anchor:'у въезда',sun:'любое',eng:'d',care:1,note:'Газонная решётка выдерживает машину и остаётся зелёной.'},
+ B:{name:'Навес с кладовой',w:4,h:8,obj:'4 × 8 м',entry:{side:'bottom',at:2},
+  shapes:[R(0,0,4,8,'pave'),R(0,0,4,2,'wall'),R(.12,.12,3.76,1.76,'floor'),R(1,2.6,2,4.7,'car',{rx:.45}),R(0,2,4,6,'roof'),R(-.1,7.9,.2,.2,'dark'),R(3.9,7.9,.2,.2,'dark'),T(2,1,'кладовая')],
+  anchor:'у въезда',sun:'любое',eng:'e',care:1,note:'Навес легче и дешевле гаража; в кладовой — шины и инструмент.'}}
+];
+
+const gcol=g=>`var(--g-${g})`;
+const code=(z,v)=>`${GROUPS.find(G=>G.k===z.g).letter}-${z.n}${v}`;
+const cells=m=>`${m.w/2} × ${m.h/2} клетки`;
+let uniform=false;
+
+function shapeSVG(s,showText){
+  const M=MAT[s.m]||{};
+  const st=`fill="${M.f||'none'}" stroke="${M.s||'none'}" stroke-width="${M.w||.04}"${M.dash?` stroke-dasharray="${M.dash}"`:''}${M.o?` fill-opacity="${M.o}"`:''}`;
+  if(s.t==='r'){
+    const tr=s.rot?` transform="rotate(${s.rot} ${s.x+s.w/2} ${s.y+s.h/2})"`:'';
+    return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}"${s.rx?` rx="${s.rx}"`:''} ${st}${tr}/>`;
+  }
+  if(s.t==='c') return `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" ${st}/>`;
+  if(s.t==='l') return `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${M.s}" stroke-width="${M.w||.05}"${M.dash?` stroke-dasharray="${M.dash}"`:''} stroke-linecap="round"/>`;
+  if(s.t==='p') return s.m==='path'
+    ? `<path d="${s.d}" fill="none" stroke="#B2A88F" stroke-width="1.0" stroke-linecap="round"/><path d="${s.d}" fill="none" stroke="#ECE6D6" stroke-width=".86" stroke-linecap="round"/>`
+    : `<path d="${s.d}" ${st}/>`;
+  if(s.t==='t'){
+    if(!showText) return '';
+    const tr=s.rot?` transform="rotate(${s.rot} ${s.x} ${s.y})"`:'';
+    return `<text x="${s.x}" y="${s.y}" font-size=".34" text-anchor="middle" dominant-baseline="middle" fill="#1E2A22" stroke="#FCFCF8" stroke-width=".09" paint-order="stroke" font-family="Onest,system-ui,sans-serif"${tr}>${s.s}</text>`;
+  }
+  return '';
+}
+
+function planSVG(m){
+  const s=uniform?12:Math.min(260/m.w,240/m.h,44);
+  const showText=s>=20;
+  let minX=0,minY=0,maxX=m.w,maxY=m.h;
+  m.shapes.forEach(sh=>{if(sh.t==='r'&&sh.m==='apron'){maxY=Math.max(maxY,sh.y+sh.h);maxX=Math.max(maxX,sh.x+sh.w)}});
+  const pad=0.9, top=m.house==='top'?0.9:0;
+  const ent=m.entry; const eR=ent&&ent.side==='right'?1.1:0, eB=ent&&ent.side==='bottom'?1.1:0, eL=ent&&ent.side==='left'?1.1:0;
+  const vx=minX-pad-eL, vy=minY-pad-top, vw=(maxX-minX)+pad+.3+eR+eL, vh=(maxY-minY)+pad+top+.3+eB;
+  let g='';
+  // ячейки 2 м (видны по краям и сквозь прозрачные элементы)
+  g+=`<rect x="0" y="0" width="${m.w}" height="${m.h}" fill="#FCFCF8"/>`;
+  m.shapes.forEach(sh=>g+=shapeSVG(sh,showText));
+  for(let x=2;x<m.w;x+=2) g+=`<line x1="${x}" y1="0" x2="${x}" y2="${m.h}" stroke="#7D8A77" stroke-opacity=".45" stroke-width=".03"/>`;
+  for(let y=2;y<m.h;y+=2) g+=`<line x1="0" y1="${y}" x2="${m.w}" y2="${y}" stroke="#7D8A77" stroke-opacity=".45" stroke-width=".03"/>`;
+  g+=`<rect x="0" y="0" width="${m.w}" height="${m.h}" fill="none" stroke="#1E2A22" stroke-width=".08"/>`;
+  // дом
+  if(m.house==='top'){g+=`<rect x="0" y="-.75" width="${m.w}" height=".7" fill="url(#pHouse)" stroke="#9AA096" stroke-width=".03"/>`;
+    if(showText) g+=`<text x="${m.w/2}" y="-.4" font-size=".32" text-anchor="middle" dominant-baseline="middle" fill="#1E2A22" stroke="#E3E5E0" stroke-width=".1" paint-order="stroke" font-family="Onest,system-ui,sans-serif">дом</text>`;}
+  // размеры
+  const fs=uniform?.75:Math.max(.34,11/s);
+  g+=`<text x="${m.w/2}" y="${-pad/2-top}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="#3A4A3E" font-family="JetBrains Mono,monospace">${m.w} м</text>`;
+  g+=`<text x="${-pad/2}" y="${m.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="#3A4A3E" font-family="JetBrains Mono,monospace" transform="rotate(-90 ${-pad/2} ${m.h/2})">${m.h} м</text>`;
+  // стрелка входа
+  if(ent){
+    const a=.45; let p='';
+    if(ent.side==='bottom'){const y=maxY+.15;p=`M${ent.at},${y} l${-a},${a*1.6} h${a*2} z`;}
+    if(ent.side==='right'){const x=m.w+.15;p=`M${x},${ent.at} l${a*1.6},${-a} v${a*2} z`;}
+    if(ent.side==='left'){const x=-.15;p=`M${x},${ent.at} l${-a*1.6},${-a} v${a*2} z`;}
+    g+=`<path d="${p}" fill="#C0583A"/>`;
+  }
+  const W=Math.round(vw*s), H=Math.round(vh*s);
+  return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="${W}" height="${H}" role="img" aria-label="План: ${m.name}, ${m.w} на ${m.h} метров">${g}</svg>`;
+}
+
+function card(z,v){
+  const m=z[v]; const c=code(z,v);
+  const eng=m.eng?m.eng.split('').map(k=>`<span class="chip">${ICON[k]}${ENG[k]}</span>`).join(''):'<span style="color:var(--muted)">не нужна</span>';
+  const care='●'.repeat(m.care)+`<i>${'●'.repeat(3-m.care)}</i>`;
+  return `<article class="card" style="--gc:${gcol(z.g)}">
+    <div class="cardtop"><span class="code">${c}</span><span class="badge ${z.status==='new'?'new':'ok'}">${z.status==='new'?'новый':z.status==='part'?'из черновика':'есть черновик'}</span></div>
+    <div class="vname">Вариант ${v==='A'?'А':'Б'} · ${m.name}</div>
+    <div class="plan">${planSVG(m)}</div>
+    <div class="metrics"><span class="big">${m.w} × ${m.h} м</span><span>${cells(m)} · ${(m.w*m.h)/4} кл. · ${m.w*m.h} м²</span><span style="color:var(--muted)">${m.obj}</span></div>
+    <dl><dt>Привязка</dt><dd>${m.anchor}</dd><dt>Солнце</dt><dd>${m.sun}</dd><dt>Инженерия</dt><dd class="chips">${eng}</dd><dt>Уход</dt><dd class="care" aria-label="уход ${m.care} из 3">${care}</dd></dl>
+    <div class="note"><b>Важно.</b> ${m.note}</div>
+  </article>`;
+}
+
+function render(){
+  const root=document.getElementById('groups'); let h='';
+  GROUPS.forEach(G=>{
+    h+=`<div class="group" style="--gc:${gcol(G.k)}"><div class="grouphead"><span class="letter">${G.letter}</span><div><h3>${G.name}</h3><div class="sub">${G.sub}</div></div></div>`;
+    Z.filter(z=>z.g===G.k).forEach(z=>{
+      h+=`<div class="zone" style="--gc:${gcol(z.g)}"><div class="zonehead"><h3>${z.zone}</h3><span class="why">${z.why}</span><span class="principle">${z.principle}</span></div><div class="pair">${card(z,'A')}${card(z,'B')}</div></div>`;
+    });
+    h+='</div>';
+  });
+  root.innerHTML=h;
+}
+
+function registry(){
+  const tb=document.querySelector('#regTable tbody');
+  tb.innerHTML=Z.map(z=>{
+    const G=GROUPS.find(g=>g.k===z.g);
+    const v=m=>`${m.name}<br><span class="mono" style="color:var(--muted)">${m.w}×${m.h} м · ${m.w/2}×${m.h/2} кл.</span>`;
+    const st=z.status==='new'?'<span class="badge new">новый</span>':z.status==='part'?'<span class="badge ok">из черновика</span>':'<span class="badge ok">есть черновик</span>';
+    return `<tr><td class="num"><span class="gdot" style="background:${gcol(z.g)}"></span>${G.letter}-${z.n}</td><td>${z.zone}</td><td>${z.principle}</td><td>${v(z.A)}</td><td>${v(z.B)}</td><td>${st}</td></tr>`;
+  }).join('');
+}
+
+function legend(){
+  const items=[['pave','мощение'],['deck','настил'],['gravel','гравий'],['lawn','газон'],['plant','посадки'],['tree','деревья'],['water','вода'],['bed','грядки'],['wall','стены'],['rubber','покрытие площадок'],['roof','навес, крыша'],['safety','зона безопасности']];
+  document.getElementById('legend').innerHTML=items.map(([k,t])=>{const M=MAT[k];
+    return `<span><svg width="16" height="12" viewBox="0 0 1.6 1.2"><rect x=".05" y=".05" width="1.5" height="1.1" fill="${M.f==='none'?'#FCFCF8':M.f}" stroke="${M.s==='none'?'#B9C2B2':M.s}" stroke-width="${M.w||.06}"${M.dash?` stroke-dasharray="${M.dash}"`:''}/></svg>${t}</span>`}).join('')
+   +`<span><svg width="14" height="12" viewBox="0 0 1.4 1.2"><path d="M.7,.1 l-.5,.9 h1 z" fill="#C0583A"/></svg>вход</span>`;
+}
+
+const REVIEW=[
+ {t:'Входная зона',v:'good',vt:'Два варианта есть',items:['Есть аксонометрии «Входная зона №1» (площадка у крыльца) и «№2» (дорожка с пейзажными горками). Плана на сетке пока нет.','В №1 вместе нарисованы площадка и приподнятые клумбы вдоль стены. Клумбы предлагаю вынести в «Палисадник А», чтобы один модуль отвечал за одну функцию.','Размеры с чертежа читаются как ≈ 8 × 6 и ≈ 2 × 8 м — уточните.']},
+ {t:'Терраса',v:'good',vt:'Кратно сетке',items:['4 × 8 и 4 × 4 м ложатся ровно в клетки.','Гравийную полосу 1 м у варианта 4 × 8 подпишите как дорожку или зону обслуживания.','Павильон 4 × 4 с диваном и креслами по функции близок к камерной костровой 4 × 4. Разведите их: терраса — крыша и еда, костровая — открытое небо и огонь.']},
+ {t:'Костровая (лаунж)',v:'good',vt:'Лучший пример принципа',items:['6 × 6 «для компании» и 4 × 4 «камерная» — понятная пара для покупателя.','В 6 × 6 подвесные кресла и шторка висят на перголе в 1,5–2 м от чаши. Для пожарной безопасности кресла лучше вынести на край, а текстиль убрать.']},
+ {t:'Баня',v:'fix',vt:'Нужна доработка',items:['План подписан 6 × 6 м, аксонометрия — 6 × 6 м. Пара «квадратная 6 × 6 / прямоугольная 6 × 2,25» точно соответствует вашему принципу.','2,25 м не кратно сетке: модуль занимает 3 × 2 клетки (6 × 4 м), остаток 1,75 м подписываем как подход.','На плане нет подписей помещений. Новичок не узнает парную по полку — добавьте «отдых / душ / парная».']},
+ {t:'Гараж',v:'fix',vt:'Нужна доработка',items:['8 × 6 и 6 × 12 м кратны сетке.','Для двух машин друг за другом ширина 6 м избыточна: 4 м (2 клетки) освободят полосу 2 м под дорожку или посадки.','Не показана площадка перед воротами для въезда — без неё модуль на плане обманчиво компактен.']},
+ {t:'Общее по графике',v:'fix',vt:'Привести к стандарту',items:['Листы нарисованы в разном масштабе — сравнить модули на глаз нельзя.','Размеры «mm» мелким шрифтом на телефоне не читаются.','Под модулями нет сетки 2 м — главная идея методики не видна.','Фототекстуры и тени на планах при печати сливаются; мебель из разных наборов.','Аксонометрии — сильная сторона, их оставляем и выравниваем по ракурсу и свету.']}
+];
+function review(){
+  document.getElementById('review').innerHTML=REVIEW.map(r=>`<div class="box"><span class="verdict ${r.v}">${r.vt}</span><h3>${r.t}</h3><ul>${r.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
+}
+
+const bF=document.getElementById('scaleFit'), bO=document.getElementById('scaleOne');
+function setScale(u){uniform=u;bF.setAttribute('aria-pressed',String(!u));bO.setAttribute('aria-pressed',String(u));render();try{localStorage.setItem('lm-scale',u?'1':'0')}catch(e){}}
+bF.addEventListener('click',()=>setScale(false));
+bO.addEventListener('click',()=>setScale(true));
+let saved=false; try{saved=localStorage.getItem('lm-scale')==='1'}catch(e){}
+registry(); legend(); review(); setScale(saved);
+})();
+</script>
